@@ -1,0 +1,13 @@
+{
+  "name": "model-orchestration",
+  "version": "0.1.0",
+  "description": "Route work to the right model in Claude Code: Opus decides, Sonnet implements, Haiku explores. Ships the two subagents and an audit skill that verifies which model each subagent really ran on.",
+  "author": {
+    "name": "PapiScholz",
+    "url": "https://github.com/PapiScholz"
+  },
+  "homepage": "https://github.com/PapiScholz/claude-model-orchestration",
+  "repository": "https://github.com/PapiScholz/claude-model-orchestration",
+  "license": "MIT",
+  "keywords": ["subagents", "orchestration", "model-routing", "haiku", "sonnet", "opus", "cost"]
+}

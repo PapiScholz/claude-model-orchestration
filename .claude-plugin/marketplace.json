@@ -1,0 +1,14 @@
+{
+  "name": "claude-model-orchestration",
+  "owner": {
+    "name": "PapiScholz",
+    "url": "https://github.com/PapiScholz"
+  },
+  "plugins": [
+    {
+      "name": "model-orchestration",
+      "source": "./",
+      "description": "Route work to the right model in Claude Code: Opus decides, Sonnet implements, Haiku explores. Includes an audit skill that verifies which model each subagent really ran on."
+    }
+  ]
+}
