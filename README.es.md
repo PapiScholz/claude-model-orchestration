@@ -26,7 +26,7 @@ Dos detalles hacen que funcione:
 /plugin install model-orchestration@claude-model-orchestration
 ```
 
-**Importante, no verificado en todos los entornos:** los agentes que vienen de un plugin pueden quedar con prefijo (`model-orchestration:Explore`) y no reemplazar al Explore de fábrica. Si la auditoría de abajo muestra que tus Explores siguen en el modelo de la sesión, copia el archivo a nivel usuario, que es la forma que sí reemplaza al de fábrica:
+**Paso obligatorio para Explore.** El plugin solo **no** reemplaza al Explore de fábrica. Probado en un contenedor limpio (Claude Code 2.1.337, sesión en Sonnet, `Explore` despachado sin `model`): con solo el plugin instalado el Explore corrió en Sonnet, el modelo de la sesión; tras copiar `explore.md` a nivel usuario corrió en Haiku. Por eso hay que copiar el archivo a nivel usuario:
 
 ```
 cp agents/explore.md ~/.claude/agents/explore.md      # macOS / Linux

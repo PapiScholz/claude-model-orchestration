@@ -26,7 +26,7 @@ Two details make it work:
 /plugin install model-orchestration@claude-model-orchestration
 ```
 
-**Important, not verified for every setup:** agents that come from a plugin may be namespaced (`model-orchestration:Explore`) and may not replace the built-in Explore. If the audit below shows your Explores still running on the session model, copy the file to user scope, which is the form that replaces the built-in one:
+**Required step for Explore.** The plugin alone does **not** replace the built-in Explore agent. Tested in a clean container (Claude Code 2.1.337, session on Sonnet, `Explore` dispatched with no `model`): with only the plugin installed the Explore ran on Sonnet, the session model; after copying `explore.md` to user scope it ran on Haiku. So copy the file to user scope:
 
 ```
 cp agents/explore.md ~/.claude/agents/explore.md      # macOS / Linux
