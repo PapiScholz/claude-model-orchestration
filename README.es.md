@@ -4,7 +4,7 @@
 
 Plugin de Claude Code para **enrutar el trabajo al modelo correcto**: Opus decide, Sonnet implementa, Haiku explora. Incluye dos subagentes y un skill que comprueba, con tus propios transcripts, en qué modelo corrió realmente cada subagente.
 
-Opus es el mejor modelo para lo difícil y la forma más rápida de gastar la ventana de 5 horas. La mayor parte de una sesión no es difícil: leer archivos, ubicar código, tipear un cambio ya decidido. Mandar eso a modelos más baratos mantiene la calidad de Opus donde importa y estira la ventana.
+Opus es el mejor modelo para lo difícil y la forma más rápida de gastar la ventana de 5 horas. La mayor parte de una sesión no es difícil: leer archivos, ubicar código, tipear un cambio ya decidido. Mandar eso a modelos más baratos mantiene la calidad de Opus donde importa y estira la ventana. (El ahorro es la dirección esperada, no una garantía medida: la única medición es una sola tarea, ver [Un ejemplo medido](#un-ejemplo-medido).)
 
 ## El método
 
@@ -33,6 +33,13 @@ cp agents/explore.md ~/.claude/agents/explore.md      # macOS / Linux
 Copy-Item agents\explore.md $HOME\.claude\agents\     # PowerShell
 ```
 
+Tras copiarlo, la lista de agentes muestra `Explore` (usuario) y `model-orchestration:Explore` (plugin) con la misma descripción. La copia del plugin es redundante y gasta un poco de contexto fijo; si molesta, deja solo el `Explore` de usuario y desactiva o desinstala la copia del plugin, o prescinde del plugin y copia también `agents/implementer.md`.
+
+## Qué pueden y qué no pueden hacer los agentes
+
+- `implementer` tiene la instrucción de no ejecutar nunca `git add`, `git commit`, `git push` ni operaciones destructivas de git: escribe y verifica código, y tú decides qué se commitea. Si quieres un agente que commitee, este no lo es.
+- `Explore` es de solo lectura por instrucción, no por imposición: tiene `Bash` disponible (para `ls`, `git grep`, `rg`...) y su prompt le dice que no modifique nada.
+
 ## Que Opus delegue
 
 Los agentes solo ayudan si la sesión principal los usa. Agrega esto a tu `CLAUDE.md` (de usuario o de proyecto). El mismo texto está en [`CLAUDE-snippet.md`](CLAUDE-snippet.md):
@@ -49,12 +56,14 @@ Los agentes solo ayudan si la sesión principal los usa. Agrega esto a tu `CLAUD
 La configuración no es evidencia: una línea `model: haiku` dice lo que pediste, el transcript dice lo que corrió. El skill cuenta las corridas de subagentes por tipo y modelo desde `~/.claude/projects/**/subagents/`, en local y solo lectura.
 
 ```
-python skills/audit-models/scripts/audit_models.py --days 14
-python skills/audit-models/scripts/audit_models.py --type Explore --days 30
-python skills/audit-models/scripts/audit_models.py --model opus --show-prompts
+python3 skills/audit-models/scripts/audit_models.py --days 14
+python3 skills/audit-models/scripts/audit_models.py --type Explore --days 30
+python3 skills/audit-models/scripts/audit_models.py --model opus --show-prompts
 ```
 
-O pídele a Claude: "audita en qué modelo corrieron mis subagentes". Solo biblioteca estándar, Python 3.9+.
+O pídele a Claude: "audita en qué modelo corrieron mis subagentes". Solo biblioteca estándar, Python 3.9+ (en Windows usa `python` si no tienes `python3`).
+
+Los agentes de un plugin se registran como `plugin:agente` (por ejemplo `model-orchestration:implementer`). `--type implementer` coincide con `implementer` y con `model-orchestration:implementer`; pasa el nombre calificado para ver solo el del plugin.
 
 Cuando una fila se desvía hay dos causas con arreglos distintos: el archivo del agente no se está usando, o el despachador pasó un `model` explícito. El skill explica cómo distinguirlas.
 

@@ -4,7 +4,7 @@
 
 A Claude Code plugin for **routing work to the right model**: Opus decides, Sonnet implements, Haiku explores. It ships two subagents and a skill that checks, from your own transcripts, which model each subagent really ran on.
 
-Opus is the best model for hard problems and the fastest way to burn a 5-hour usage window. Most of a session is not hard: reading files, locating code, typing out a change that was already decided. Sending that work to cheaper models keeps Opus quality where it matters and stretches the window.
+Opus is the best model for hard problems and the fastest way to burn a 5-hour usage window. Most of a session is not hard: reading files, locating code, typing out a change that was already decided. Sending that work to cheaper models keeps Opus quality where it matters and stretches the window. (The savings are the expected direction, not a measured guarantee: the only measurement here is a single task, see [A measured example](#a-measured-example).)
 
 ## The method
 
@@ -33,6 +33,13 @@ cp agents/explore.md ~/.claude/agents/explore.md      # macOS / Linux
 Copy-Item agents\explore.md $HOME\.claude\agents\     # PowerShell
 ```
 
+After copying, the agent list shows `Explore` (user) and `model-orchestration:Explore` (plugin) with the same description. The plugin copy is redundant and costs a little fixed context; if that bothers you, keep only the user-scope `Explore` and disable or uninstall the plugin's copy, or skip the plugin and copy `agents/implementer.md` too.
+
+## What the agents may and may not do
+
+- `implementer` is instructed never to run `git add`, `git commit`, `git push` or destructive git operations: it writes and verifies code, and you decide what gets committed. If you want an agent that commits, this is not it.
+- `Explore` is read-only by instruction, not by enforcement: it has `Bash` available (for `ls`, `git grep`, `rg`...) and its prompt tells it not to modify anything.
+
 ## Make Opus delegate
 
 The agents only help if the main session uses them. Add this to your `CLAUDE.md` (user or project). The same text is in [`CLAUDE-snippet.md`](CLAUDE-snippet.md):
@@ -49,12 +56,14 @@ The agents only help if the main session uses them. Add this to your `CLAUDE.md`
 Configuration is not evidence: a `model: haiku` line says what you asked for, the transcript says what ran. The skill counts subagent runs by agent type and model from `~/.claude/projects/**/subagents/`, locally and read-only.
 
 ```
-python skills/audit-models/scripts/audit_models.py --days 14
-python skills/audit-models/scripts/audit_models.py --type Explore --days 30
-python skills/audit-models/scripts/audit_models.py --model opus --show-prompts
+python3 skills/audit-models/scripts/audit_models.py --days 14
+python3 skills/audit-models/scripts/audit_models.py --type Explore --days 30
+python3 skills/audit-models/scripts/audit_models.py --model opus --show-prompts
 ```
 
-Or ask Claude: "audit which model my subagents ran on". Standard library only, Python 3.9+.
+Or ask Claude: "audit which model my subagents ran on". Standard library only, Python 3.9+ (on Windows use `python` if `python3` is not available).
+
+Agents from a plugin are recorded as `plugin:agent` (for example `model-orchestration:implementer`). `--type implementer` matches both `implementer` and `model-orchestration:implementer`; pass the qualified name to see only the plugin's.
 
 When a row deviates there are two causes with different fixes: the agent file is not being picked up, or the dispatcher passed an explicit `model`. The skill explains how to tell them apart.
 

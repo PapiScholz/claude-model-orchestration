@@ -12,12 +12,14 @@ Configuration is not evidence. A `model: haiku` line in an agent file says what 
 The script sits next to this file, in `scripts/audit_models.py`. Use the skill's base directory shown when it loaded:
 
 ```bash
-python -I "<skill base dir>/scripts/audit_models.py" --days 14
-python -I "<skill base dir>/scripts/audit_models.py" --type Explore --days 30
-python -I "<skill base dir>/scripts/audit_models.py" --model opus --show-prompts
+python3 -I "<skill base dir>/scripts/audit_models.py" --days 14
+python3 -I "<skill base dir>/scripts/audit_models.py" --type Explore --days 30
+python3 -I "<skill base dir>/scripts/audit_models.py" --model opus --show-prompts
 ```
 
-It is local and read-only. Transcript text is printed only with `--show-prompts`.
+Use `python` if `python3` is not available (Windows). The script is local and read-only. Transcript text is printed only with `--show-prompts`.
+
+Agents that come from a plugin are recorded as `plugin:agent` (e.g. `model-orchestration:implementer`). `--type implementer` matches both the bare and the qualified name; the table below applies to either.
 
 ## Read the result against the rule
 

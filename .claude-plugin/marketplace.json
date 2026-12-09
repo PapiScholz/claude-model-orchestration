@@ -4,6 +4,9 @@
     "name": "PapiScholz",
     "url": "https://github.com/PapiScholz"
   },
+  "metadata": {
+    "description": "Route work to the right model in Claude Code: Opus decides, Sonnet implements, Haiku explores."
+  },
   "plugins": [
     {
       "name": "model-orchestration",

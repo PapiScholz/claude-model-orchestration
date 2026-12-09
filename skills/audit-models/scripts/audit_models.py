@@ -13,7 +13,7 @@ transcript text is printed unless you ask for it (--show-prompts).
 Usage:
   python audit_models.py                 # last 14 days, summary
   python audit_models.py --days 30
-  python audit_models.py --type Explore  # only one agent type
+  python audit_models.py --type Explore  # only one agent type; also matches plugin:Explore
   python audit_models.py --model opus    # only runs whose model contains "opus"
   python audit_models.py --show-prompts  # add the first 100 chars of each run's prompt
 """
@@ -32,6 +32,11 @@ def long_path(p: Path) -> str:
     if os.name == "nt" and not s.startswith("\\\\?\\"):
         return "\\\\?\\" + s
     return s
+
+
+def type_matches(agent_type: str, wanted: str) -> bool:
+    """Plugin agents are registered as "plugin:agent"; accept the bare name too."""
+    return agent_type == wanted or agent_type.endswith(":" + wanted)
 
 
 def read_run(path: Path):
@@ -72,7 +77,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--claude-dir", default=os.path.expanduser("~/.claude"), help="Claude Code config dir")
     ap.add_argument("--days", type=int, default=14, help="look back this many days (default 14)")
-    ap.add_argument("--type", dest="agent_type", help="only this agent type (e.g. Explore, implementer)")
+    ap.add_argument("--type", dest="agent_type", help="only this agent type (e.g. Explore, implementer); a bare name also matches plugin-qualified ones (model-orchestration:Explore)")
     ap.add_argument("--model", help="only runs whose model contains this text (e.g. opus)")
     ap.add_argument("--show-prompts", action="store_true", help="print the start of each run's prompt")
     args = ap.parse_args()
@@ -102,7 +107,7 @@ def main() -> int:
         scanned += 1
         agent_type = agent_type or "(untyped)"
         model = model or "(unknown)"
-        if args.agent_type and agent_type != args.agent_type:
+        if args.agent_type and not type_matches(agent_type, args.agent_type):
             continue
         if args.model and args.model.lower() not in model.lower():
             continue

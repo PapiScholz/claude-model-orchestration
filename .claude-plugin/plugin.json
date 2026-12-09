@@ -1,6 +1,6 @@
 {
   "name": "model-orchestration",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Route work to the right model in Claude Code: Opus decides, Sonnet implements, Haiku explores. Ships the two subagents and an audit skill that verifies which model each subagent really ran on.",
   "author": {
     "name": "PapiScholz",
